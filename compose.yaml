@@ -1,0 +1,54 @@
+# game-agent: game-server status + password-gated start/reboot/join-info/save, called by a backend you control.
+# Setup: cp .env.example .env && cp config.example.yaml config.yaml, edit both, then docker compose up -d --build
+name: game-agent
+services:
+  game-agent:
+    build: .
+    image: game-agent:local
+    container_name: game-agent
+    user: "1000:1000"
+    restart: unless-stopped
+    env_file: .env                     # GAME_AGENT_TOKEN (+ any {env: NAME} join passwords)
+    environment:
+      GAME_AGENT_CONFIG: /config/config.yaml
+    ports:
+      - "${GAME_AGENT_BIND:-127.0.0.1}:${GAME_AGENT_PORT:-8085}:8085"
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      # One block per game. Uncomment for the example Dragonwilds server ("rsdw") and set RSDW_DIR in .env.
+      # Read-only: the game's logs and the file holding its join password.
+      # - ${RSDW_DIR:?set RSDW_DIR in .env}:/games/rsdw:ro
+      # Only for save download/upload: the save folder (rw) and where old saves are backed up (rw).
+      # - ${RSDW_DIR:?set RSDW_DIR in .env}/server/RSDragonwilds/Saved/SaveGames:/saves/rsdw
+      # - ${RSDW_DIR:?set RSDW_DIR in .env}/backups:/backups/rsdw
+      # - /path/to/other-game:/games/other-game:ro
+      # a2s games (e.g. the Rust example) need no mount: players come from the query port
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach A2S query ports published on the host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+    networks: [default, dockerproxy]
+    depends_on: [dockerproxy]
+
+  # Docker API for game-agent only: GET inspect + POST start/stop/restart/pause/unpause on the containers
+  # named in GA_CONTAINERS. Everything else (exec, create, kill, delete, list, other containers) -> 403.
+  dockerproxy:
+    image: tecnativa/docker-socket-proxy:v0.4.1
+    container_name: game-agent-dockerproxy
+    restart: unless-stopped
+    environment:
+      GA_CONTAINERS: "${GA_CONTAINERS:?set GA_CONTAINERS in .env}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./dockerproxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+    mem_limit: 64m
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+    networks: [dockerproxy]
+
+networks:
+  default: {}
+  dockerproxy:
+    internal: true

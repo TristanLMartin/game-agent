@@ -1,0 +1,28 @@
+﻿Log file open, 03/06/25 17:34:12
+LogPakFile: Initializing PakPlatformFile
+[2025.03.06-17.34.14:226][  0]LogDomServerGameMode: Loading configured world [#1 Example World] from save slot [#1 Example World]
+[2025.03.06-17.34.14:226][  0]LogNetworkMatchmaker: Session privacy set to [3].  CreateSession[1]  AdvertiseSession[1] Password[REDACTED]
+[2025.03.06-17.34.14:226][  0]LogNetworkMatchmaker: Session crossplay set to [true].  CreateSession[1]  AdvertiseSession[1] Password[REDACTED] CrossplayEnabled[true]
+[2025.03.06-17.34.19:034][120]LogDomMatcherSession: Maximum allowed player number by this build is 6.
+[2025.03.06-17.35.59:090][108]LogTemp: IsNetworkCompatibleOverride: LocalVersion = 251384, RemoteVersion = 251384
+[2025.03.06-17.35.59:358][116]LogNet: Login request: ?p=REDACTED?pf=PC?cpx=1?c?Name=Alice userId: RedpointEOS:0000aaaabbbbccccddddeeeeffff0001 platform: RedpointEOS
+[2025.03.06-17.35.59:358][116]LogDomGameMode: Requested unpausing as we have at least one player
+[2025.03.06-17.36.01:880][191]LogNet: Join succeeded: Alice
+[2025.03.06-17.36.04:583][272]LogDominionPlayerControllerBase: PlayerChar entered world [Account[XP:0000aaaabbbbccccddddeeeeffff0001] Character Name[Alice] Guid[DCG:00000000000000000000000000000001] Type[0]]
+[2025.03.06-17.36.46:286][519]LogDominionPlayerController: RequestGameExit : Server saving World and Player state for Account[XP:0000aaaabbbbccccddddeeeeffff0001] Character Name[Alice] Guid[DCG:00000000000000000000000000000001] Type[0]
+[2025.03.06-17.36.46:408][522]LogPersistence: [DedicatedServer] operator()() : Save completed SUCCESSFULLY (slot: #1 Example World)
+[2025.03.06-17.36.46:575][527]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 203.0.113.7:7777, Name: RedpointEOSIpNetConnection_2147482113, Driver: Name:GameNetDriver Def:GameNetDriver RedpointEOSNetDriver_2147482650, IsServer: YES, PC: BP_PlayerController_C_2147482108, Owner: BP_PlayerController_C_2147482108, UniqueId: RedpointEOS:0000aaaabbbbccccddddeeeeffff0001, Channels: 64, Time: 2025.03.06-17.36.46
+[2025.03.06-17.36.46:609][528]LogDomMatcherSession: Player Removed from session [0000aaaabbbbccccddddeeeeffff0001]-[Alice]
+[2025.03.06-17.37.19:794][520]LogDomGameMode: Requested pausing as we have no player connected
+[2025.03.06-17.41.46:363][486]LogPersistence: [DedicatedServer] operator()() : Save completed SUCCESSFULLY (slot: #1 Example World)
+[2025.03.06-17.44.58:883][242]LogTemp: IsNetworkCompatibleOverride: LocalVersion = 251384, RemoteVersion = 251384
+[2025.03.06-17.44.59:117][249]LogNet: Login request: ?p=REDACTED?pf=PC?cpx=1?c?Name=Alice userId: RedpointEOS:0000aaaabbbbccccddddeeeeffff0001 platform: RedpointEOS
+[2025.03.06-17.44.59:117][249]LogDomGameMode: Requested unpausing as we have at least one player
+[2025.03.06-17.45.01:694][326]LogNet: Join succeeded: Alice
+[2025.03.06-17.45.04:372][406]LogDominionPlayerControllerBase: PlayerChar entered world [Account[XP:0000aaaabbbbccccddddeeeeffff0001] Character Name[Alice] Guid[DCG:00000000000000000000000000000001] Type[0]]
+[2025.03.06-17.46.46:429][457]LogPersistence: [DedicatedServer] operator()() : Save completed SUCCESSFULLY (slot: #1 Example World)
+[2025.03.06-17.47.12:353][232]LogDominionPlayerController: RequestGameExit : Server saving World and Player state for Account[XP:0000aaaabbbbccccddddeeeeffff0001] Character Name[Alice] Guid[DCG:00000000000000000000000000000001] Type[0]
+[2025.03.06-17.47.12:436][234]LogPersistence: [DedicatedServer] operator()() : Save completed SUCCESSFULLY (slot: #1 Example World)
+[2025.03.06-17.47.12:565][238]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 203.0.113.7:7777, Name: RedpointEOSIpNetConnection_2147479402, Driver: Name:GameNetDriver Def:GameNetDriver RedpointEOSNetDriver_2147482650, IsServer: YES, PC: BP_PlayerController_C_2147479397, Owner: BP_PlayerController_C_2147479397, UniqueId: RedpointEOS:0000aaaabbbbccccddddeeeeffff0001, Channels: 58, Time: 2025.03.06-17.47.12
+[2025.03.06-17.47.12:599][239]LogDomMatcherSession: Player Removed from session [0000aaaabbbbccccddddeeeeffff0001]-[Alice]
+[2025.03.06-17.47.19:784][454]LogDomGameMode: Requested pausing as we have no player connected

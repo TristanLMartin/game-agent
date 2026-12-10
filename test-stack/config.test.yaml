@@ -1,0 +1,18 @@
+# Test-only config: controls nothing but the throwaway container game-agent-testdummy.
+# Players come from players.json next to this file: {"online": ["Alice"], "last_save": 0, "last_leave": 0}
+poll_seconds: 3
+docker_url: http://dockerproxy:2375
+connect_host: gameserver.example
+limiter: {per_client_max_failures: 3, global_max_failures: 5, window_s: 600, lockout_s: 60}
+games:
+  testdummy:
+    name: Test dummy
+    kind: file
+    container: game-agent-testdummy
+    state_file: /test/players.json
+    password: {env: TEST_JOIN_PASSWORD}
+    port: 7777
+    idle_action: none
+    restart_timeout_s: 2
+    restart_min_interval_s: 5
+    stop_timeout_s: 3

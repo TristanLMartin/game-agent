@@ -1,0 +1,33 @@
+# Throwaway control-path test stack. It can only touch the container game-agent-testdummy.
+#   docker run -d --name game-agent-testdummy alpine sleep infinity
+#   GAME_AGENT_TOKEN=$(openssl rand -hex 16) TEST_JOIN_PASSWORD=test-join-pw \
+#     docker compose -p game-agent-test -f test-stack/compose.test.yaml up -d --build
+#   curl -s -H "Authorization: Bearer $GAME_AGENT_TOKEN" 127.0.0.1:8086/servers
+# Never add real game containers here.
+services:
+  game-agent:
+    build: ..
+    image: game-agent:test
+    container_name: game-agent-test
+    user: "1000:1000"
+    environment:
+      GAME_AGENT_CONFIG: /test/config.test.yaml
+      GAME_AGENT_TOKEN: "${GAME_AGENT_TOKEN:?export a test token}"
+      TEST_JOIN_PASSWORD: "${TEST_JOIN_PASSWORD:-test-join-pw}"
+    ports: ["127.0.0.1:${TEST_PORT:-8086}:8085"]
+    volumes: ["./:/test:ro"]
+    read_only: true
+    cap_drop: [ALL]
+    networks: [default, dockerproxy]
+  dockerproxy:
+    image: tecnativa/docker-socket-proxy:v0.4.1
+    container_name: game-agent-test-dockerproxy
+    environment:
+      GA_CONTAINERS: "game-agent-testdummy"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ../dockerproxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+    networks: [dockerproxy]
+networks:
+  default: {}
+  dockerproxy: {internal: true}

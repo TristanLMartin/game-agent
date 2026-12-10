@@ -1,0 +1,89 @@
+# game-agent configuration. Copy to config.yaml, edit, then: docker compose restart game-agent
+# Join passwords are read from their source on every request, so changing one needs no restart.
+
+poll_seconds: 15                       # how often each game is re-observed (and the idle manager runs)
+docker_url: http://dockerproxy:2375    # the restricted socket proxy from compose.yaml
+listen: {host: 0.0.0.0, port: 8085}    # inside the container; the published host port is set in .env
+
+# What POST /servers/<key>/join-info returns as "host" to anyone who knows that server's join password:
+# a DNS name or a relay/proxy address players use (e.g. gameserver.example). While it is empty (and no game
+# sets its own), join-info answers 503 join_host_not_set. To hand out this machine's public IP instead
+# (looked up from public_ip.url), set connect_lookup_public_ip: true.
+connect_host: ""
+connect_lookup_public_ip: false
+public_ip: {url: "https://api.ipify.org", cache_s: 300}
+
+# Wrong-password limits. Per client (the main protection): per_client_max_failures wrong passwords from one
+# visitor within window_s lock that visitor out (0 = off). The visitor is the X-Client-IP header your backend
+# sends (IPv6: its /64); without it every visitor shares the backend's address. The first lockout lasts
+# lockout_s; each repeat within strike_reset_s of the previous one doubles it, up to max_lockout_s.
+# Optional global backstop: global_max_failures wrong passwords from anyone within window_s lock EVERY caller
+# out, so a stranger can lock out your players (0 = off, the default; see the README before enabling it).
+limiter: {per_client_max_failures: 8, global_max_failures: 0, window_s: 900, lockout_s: 300,
+          max_lockout_s: 86400, strike_reset_s: 86400}
+
+# One entry per server. The entry name is the key used in the URL (/servers/<key>/...).
+#
+# Common keys:
+#   name              display name
+#   enabled           false = listed as "down", every action refused (default true)
+#   kind              container | a2s | dragonwilds | unreal   (default container)
+#                       container    status from Docker only; player count unknown, so reboot is refused
+#                       a2s          players from the Steam A2S query port (query: {host, port, timeout})
+#                       dragonwilds  players/saves from the RuneScape: Dragonwilds server log (log_dir)
+#                       unreal       players from any Unreal Engine server log with the stock LogNet join/leave
+#                                    lines (log_file, optional log_backups glob, optional log_markers
+#                                    {world: regex, save: text, ready: text}, save_dir, world, query for A2S)
+#                       (file        test/demo only: players from a JSON file, see test-stack/)
+#   container         Docker container name; must also be listed in GA_CONTAINERS in .env
+#   password          where the server's join password lives (sent by callers in X-Server-Password):
+#                       {env_file: /path/.env, key: NAME}                     a docker-compose style .env file
+#                       {compose_file: /path/compose.yml, service: s, key: K}  a compose service's environment
+#                       {env: NAME}                                           an environment variable of game-agent
+#                       {value: "..."}                                        literal (avoid; prefer a file)
+#   save_password     optional {env: NAME}: when set, save download/upload need this instead of the join password
+#   port              game port returned by join-info
+#   connect_host      per-game override of the top-level connect_host
+#   player_limit      shown when the game itself does not report it
+#   idle_action       none | freeze (docker pause) | stop (graceful docker stop)   (default none)
+#   idle_minutes      no players this long AND a save newer than the last leave -> idle_action (default 30)
+#                     (needs a save signal, so it only acts for dragonwilds, or unreal with a save marker/save_dir)
+#   clock_pauses_when_empty  informational flag for the frontend: game time is frozen while paused (default true)
+#   start_grace_minutes, stop_timeout_s, restart_timeout_s, restart_min_interval_s   timeouts (15 / 300 / 120 / 300)
+#   save              optional world-save download/upload (one file), see the dragonwilds example:
+#                       keep_backups (default 5) backup folders are kept; min_interval_s (default 300) between uploads
+games:
+  rust:
+    name: Rust
+    kind: a2s
+    container: rust
+    query: {host: host.docker.internal, port: 28017, timeout: 2}   # the server's query port (+server.queryport)
+    password: {env: RUST_JOIN_PASSWORD}   # Rust has no join password of its own: this one only gates game-agent
+    port: 28015
+    player_limit: 50
+
+  rsdw:
+    name: Dragonwilds
+    kind: dragonwilds
+    container: rsdw
+    log_dir: /games/rsdw/server/RSDragonwilds/Saved/Logs
+    password: {env_file: /games/rsdw/.env, key: SERVER_PASSWORD}
+    port: 7777
+    player_limit: 6
+    idle_action: none
+    idle_minutes: 20
+    clock_pauses_when_empty: true      # docker pause freezes the process, so game time is frozen while paused
+    # Password-gated save download/upload. Save upload is blocked while players are connected; it stops the
+    # server, copies the old file (+ .backup) into a new backup_dir/<UTC time>-upload/ folder, swaps the new
+    # file in, starts it, and keeps only the newest keep_backups folders.
+    save: {dir: /saves/rsdw, file: "Example World.sav", backup_dir: /backups/rsdw,
+           format: spud, max_mb: 64, keep_backups: 5, min_interval_s: 300}
+    # save_password: {env: RSDW_SAVE_PASSWORD}   # optional: a separate password for the save routes
+
+  terraria:
+    name: Terraria
+    enabled: false                     # kind container: up/down only, so reboot is refused
+    container: terraria
+    password: {env: TERRARIA_JOIN_PASSWORD}
+    port: 7777
+    player_limit: 8
